@@ -3,6 +3,12 @@ name: Website
 # Publishes the site to GitHub Pages on every push to main. Copied signatures link to the
 # files in icons/v1/, so nothing is published if one of them was changed, moved or deleted.
 # Only the page's own files are published, not tools/ or the repository's notes.
+#
+# Two jobs: `build` checks the icons and uploads the site's files, and `deploy` publishes them
+# once that job has finished. Publishing in the same job as the upload sometimes found no
+# upload, as GitHub hadn't registered it yet. With two jobs, a failed deploy can also be re-run
+# on its own, without uploading the files a second time. Only main is published; running the
+# workflow by hand on another branch runs `build` alone.
 on:
   push:
     branches: [main]
@@ -19,11 +25,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -48,6 +51,14 @@ jobs:
         with:
           path: _site
 
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v5

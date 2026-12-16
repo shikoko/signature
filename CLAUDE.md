@@ -1,6 +1,6 @@
 # Working on the Gmail Signature Builder
 
-A static site with no build step. The **Website** workflow (`.github/workflows/website.yml`) publishes `main` to https://shikoko.github.io/signature/ on every merge. It publishes only `index.html`, `styles.css`, `signature.js`, `app.js`, `assets/` and `icons/`, so a new file the page needs goes on that list.
+A static site with no build step. The **Website** workflow (`.github/workflows/website.yml`) publishes `main` to https://shikoko.github.io/signature/ on every merge. It publishes only `index.html`, `styles.css`, `signature.js`, `app.js`, `assets/` and `icons/`, so a new file the page needs goes on that list. Its `build` job uploads those files and its `deploy` job publishes them; if only `deploy` fails, re-run that job on its own.
 
 - `index.html`, `styles.css`: the page
 - `signature.js`: the signature's details and the renderer for the copied HTML, the email preview and the editable card
